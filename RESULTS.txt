@@ -1,0 +1,213 @@
+EXPENSE TRACKER API — TEST RESULTS AND EXPLANATIONS
+
+Project: Expense Tracker API
+Technology: Node.js, Express.js, MongoDB, Mongoose
+Database: expense_tracker
+
+MODULE 1 — EXPENSE CRUD AND VALIDATION
+
+Test 1 — Create Expense (POST)
+
+Purpose: Verify that the API can create and save a new expense in MongoDB.
+Request: POST /api/expenses
+Test Date:
+Amount: 250
+Category: Food
+Date: 2026-12-15
+Description: Lunch at restaurant
+Expected result: HTTP 201 Created, with the newly created expense and its MongoDB ID.
+Actual result: Expense created successfully and returned in the response.
+Status: PASSED
+
+Test 2 — Read Expenses (GET)
+
+Purpose: Verify that the API retrieves saved expenses from MongoDB.
+Request: GET /api/expenses
+Expected result: HTTP 200 OK with the saved expense in the response.
+Actual result: API returned one expense with amount 250 and category Food.
+Status: PASSED
+
+Test 3 — Update Expense (PUT)
+
+Purpose: Verify that an existing expense can be modified using its MongoDB ID.
+Request: PUT /api/expenses/:id
+Changes made:
+Amount changed from 250 to 300.
+Description changed to Updated lunch expense.
+Expected result: HTTP 200 OK with the updated expense details.
+Actual result: Expense successfully updated in MongoDB.
+Status: PASSED
+
+Test 4 — Delete Expense (DELETE)
+
+Purpose: Verify that an existing expense can be deleted using its MongoDB ID.
+Request: DELETE /api/expenses/:id
+Expected result: HTTP 200 OK with a successful deletion message.
+Actual result: API returned "Expense deleted successfully."
+Status: PASSED
+
+Test 5 — Verify Expense Deletion (GET)
+
+Purpose: Confirm that the deleted expense is no longer available in the database results.
+Request: GET /api/expenses
+Expected result: HTTP 200 OK with an empty data array.
+Actual result: API returned count 0 and data [].
+Status: PASSED
+
+Test 6 — Negative Amount Validation
+
+Purpose: Ensure that the API does not accept negative expense amounts.
+Test data: Amount = -100
+Expected result: HTTP 400 Bad Request with a positive-number validation error.
+Actual result: API returned "Amount must be a positive number."
+Status: PASSED
+
+Test 7 — Zero Amount Validation
+
+Purpose: Ensure that an expense amount cannot be zero.
+Test data: Amount = 0
+Expected result: HTTP 400 Bad Request.
+Actual result: API returned "Amount must be a positive number."
+Status: PASSED
+
+Test 8 — Invalid Date Validation
+
+Purpose: Ensure that the API rejects dates that are not valid date strings.
+Test data: Date = not-a-date
+Expected result: HTTP 400 Bad Request with a date validation error.
+Actual result: API returned "Date is required and must be a valid date string."
+Status: PASSED
+
+Test 9 — Missing Date Validation
+
+Purpose: Ensure that the date field is mandatory when creating an expense.
+Test data: Request body without a date field.
+Expected result: HTTP 400 Bad Request.
+Actual result: API returned "Date is required and must be a valid date string."
+Status: PASSED
+
+
+
+Module 2: Category and Date Filtering — Test Results
+
+Objective
+Verify that expenses can be filtered by category, date range, and a combination of both filters.
+
+Test 1: Filter by Category
+
+Method: GET
+Endpoint: /api/expenses?category=Food
+Expected: 200 OK, only Food expenses.
+Result: 200 OK reported.
+
+Test 2: Filter by Date Range
+
+Method: GET
+Endpoint: /api/expenses?startDate=2026-12-11&endDate=2026-12-15
+Expected: 2 expenses within the specified date range.
+Result: 200 OK, exactly 2 expenses confirmed.
+
+Test 3: Combined Category and Date Filters
+
+Method: GET
+Endpoint: /api/expenses?category=Food&startDate=2026-12-11&endDate=2026-12-15
+Expected: 1 Food expense.
+Result: 200 OK reported.
+
+Test 4: Invalid Date
+
+Method: GET
+Endpoint: /api/expenses?startDate=invalid
+Expected: 400 Bad Request.
+Result: 400 received.
+
+Test 5: Reversed Date Range
+
+Method: GET
+Endpoint: /api/expenses?startDate=2026-12-15&endDate=2026-12-10
+Expected: 400 Bad Request.
+Result: 400 received.
+
+Test 6: Empty Category
+
+Method: GET
+Endpoint: /api/expenses?category=
+Expected: 400 Bad Request.
+Result: 400 received.
+
+Test 7: Get All Expenses
+
+Method: GET
+Endpoint: /api/expenses
+Expected: 200 OK, all 3 expenses.
+Result: 200 received. Response count should be confirmed as 3.
+
+Module 2 Summary
+
+Category filtering, date-range filtering, combined filtering, and invalid filter validation were tested through Postman.
+All seven requests returned their expected HTTP status codes. The response data for Tests 1, 3, and 7 should be retained as verification evidence.
+
+
+
+
+MODULE 3: EXPENSE AGGREGATION
+
+TEST 1: Monthly Expense Summary
+
+Method: GET
+Endpoint: /api/expenses/summary/monthly
+Expected Status: 200 OK
+Actual Status: 200 OK
+Result: PASS
+Verified Output:
+December 2026 - Total Amount: 850
+Purpose:
+To calculate total expenses grouped by year and month
+using MongoDB aggregation with $group, $year, $month
+and $sum.
+
+TEST 2: Category-wise Expense Summary
+
+Method: GET
+Endpoint: /api/expenses/summary/category
+Expected Status: 200 OK
+Actual Status: 200 OK
+Result: PASS
+Verified Output:
+Food - 750
+Transport - 100
+Purpose:
+To calculate total expenses for each category
+using MongoDB aggregation with $group and $sum.
+
+
+
+MODULE 4 - BUDGET ALERTS
+
+1. Set Monthly Budget
+   Method: PUT
+   Endpoint: /api/budget
+   Status: 200 OK
+   Result: Monthly budget saved successfully.
+
+2. Get Monthly Budget Status
+   Method: GET
+   Endpoint: /api/budget/status
+   Status: 200 OK
+   Result: Monthly spending calculated successfully.
+
+3. Update Monthly Budget
+   Method: PUT
+   Endpoint: /api/budget
+   Status: 200 OK
+   Result: Existing monthly budget updated successfully.
+
+4. Budget Exceeded Test
+   Budget: Rs. 500
+   Total Expenses: Rs. 850
+   Remaining: Rs. -350
+   Status: 200 OK
+   exceeded: true
+   Alert: Budget exceeded!
+
+MODULE 4 STATUS: COMPLETED
